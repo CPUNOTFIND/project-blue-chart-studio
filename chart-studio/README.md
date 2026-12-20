@@ -1,4 +1,4 @@
-# 蔚蓝计划写谱器 0.8.1
+# 蔚蓝计划写谱器 0.8.2
 
 ## 舞台事件与快捷键
 
@@ -10,7 +10,7 @@
 
 Windows 独立版启动后会在后台检查 GitHub 正式版。可在「更新」中关闭自动检查或手动检查。下载完成并核对大小、SHA-256 和版本后，程序显示「新版就绪」。保存工程并关闭全部写谱器窗口，稍后从原快捷方式重新启动。断网时仍可离线创作。建议将写谱器解压在可写目录中，继续用同一浏览器打开，并定期备份 .bluechart。
 
-发布者在 CPUNOTFIND/project-blue-chart-studio 创建正式 Release，标签用 v0.8.1 这样的三段版本号。上传构建生成的 project-blue-chart-studio-v0.8.1.zip 和 studio-update.json，保留文件名，设为最新正式版。后续发布同步递增版本号。源码运行只提示更新。
+发布者在 CPUNOTFIND/project-blue-chart-studio 创建正式 Release，标签用 v0.8.2 这样的三段版本号。上传构建生成的 project-blue-chart-studio-v0.8.2.zip 和 studio-update.json，保留文件名，设为最新正式版。后续发布同步递增版本号。源码运行只提示更新。
 
 双击外层的「打开写谱器.cmd」。独立包自带 Node 运行环境，使用 Windows Edge 打开独立应用窗口；不需要运行游戏，不需要联网。源项目直接启动会使用已安装的 Node。也可执行 `node chart-studio/server.mjs`，打开 http://127.0.0.1:4617/chart-studio/ 。
 

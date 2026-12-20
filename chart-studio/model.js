@@ -27,8 +27,8 @@ export function setInitialScene(p,scene){
  const prev=p.scenes.find(s=>s.time===0),id=prev?.id??uid();
  p.scenes=[{...prev,id,time:0,scene,mode:'cut',transition:0},...p.scenes.filter(s=>s.time!==0)];
 }
-export function sceneAt(p,time){
- const state=withEffects(sceneFrame([...p.scenes].sort((a,b)=>a.time-b.time),time),time,p.effects);
+export function sceneAt(p,time,sorted){
+ const state=withEffects(sceneFrame(sorted??[...p.scenes].sort((a,b)=>a.time-b.time),time),time,p.effects);
  return {...state,energy:.6,beat:60/p.tempos[0].bpm,pulse:Math.exp(-(((timeToBeat(p,time)%1)+1)%1)*9),name:state.toImage?'自定义图片':SCENES[state.to]};
 }
 export function validate(p){const issues=[];const add=(severity,text,id)=>issues.push({severity,text,id});
@@ -38,4 +38,11 @@ if(!validKit(p.hitVoice)||p.notes.some(n=>!validKit(n.voice))||(p.hitVolume!==un
 if(p.scenes.some(s=>s.image!=null&&!validBackdrop(s.image)||s.vignette!=null&&(!Number.isFinite(s.vignette)||s.vignette<0||s.vignette>100)))throw Error('背景图片须小于 200 KB，黑晕范围 0–100%。');
 if(p.scenes.some(s=>s.mode!==undefined&&!Object.keys(FADES).includes(s.mode)))throw Error('背景切换方式无效。');
 for(const t of p.tracks)if(!t.id||!Number.isFinite(t.offset)||!Number.isFinite(t.duration)||!(t.gain>=0&&t.gain<=2))throw Error('音轨设置无效。');return p;}
-export class History{constructor(limit=100){this.limit=limit;this.undoStack=[];this.redoStack=[];}push(p){this.undoStack.push(clone(p));const cap=Math.min(this.limit,Math.max(2,Math.floor(180000/Math.max(1,p.notes.length))));if(this.undoStack.length>cap)this.undoStack.splice(0,this.undoStack.length-cap);this.redoStack=[];}undo(p){if(!this.undoStack.length)return p;this.redoStack.push(clone(p));return this.undoStack.pop();}redo(p){if(!this.redoStack.length)return p;this.undoStack.push(clone(p));return this.redoStack.pop();}}
+// Background data URLs are immutable strings. structuredClone on a whole
+// project otherwise allocates another copy of every image for each undo.
+export function snapshotProject(p){
+ const {scenes,effects,notes,captions,...rest}=p;
+ const copy=rows=>rows?.map(row=>({...row}));
+ return {...clone(rest),scenes:copy(scenes),effects:copy(effects),notes:copy(notes),captions:copy(captions)};
+}
+export class History{constructor(limit=100){this.limit=limit;this.undoStack=[];this.redoStack=[];}push(p){this.undoStack.push(snapshotProject(p));const cap=Math.min(this.limit,Math.max(2,Math.floor(180000/Math.max(1,p.notes.length))));if(this.undoStack.length>cap)this.undoStack.splice(0,this.undoStack.length-cap);this.redoStack=[];}undo(p){if(!this.undoStack.length)return p;this.redoStack.push(snapshotProject(p));return this.undoStack.pop();}redo(p){if(!this.redoStack.length)return p;this.undoStack.push(snapshotProject(p));return this.redoStack.pop();}}

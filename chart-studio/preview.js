@@ -31,7 +31,8 @@ export class Preview{
  chart(){
   const revision=this.api.revision();
   if(this.revision!==revision||!this.compiled){
-   this.compiled=runtimeChart(this.api.project());this.revision=revision;
+   // Background and caption rendering reads the live project directly.
+   this.compiled=runtimeChart({...this.api.project(),scenes:[],effects:[],captions:[]});this.revision=revision;
    this.contained=new Set();this.owners=new Set();
    const holds=[null,null];
    for(const n of this.compiled.notes){
@@ -114,7 +115,11 @@ export class Preview{
  draw(time,dt,playing,scrubbing=false,now=performance.now(),rate=1){
   if(!playing&&!this.repaint&&this.lastDraw===time&&scrubbing===this.wasScrubbing)return;
   this.lastDraw=time;this.wasScrubbing=scrubbing;this.repaint=false;
-  const c=this.c;if(!this.ready){c.fillStyle='#dff5ff';c.fillRect(0,0,1280,640);return;}if(!scrubbing){if(Math.abs(time-this.lastTime)>.2||time<this.lastTime-.001)this.reset(time);this.session.update(time);this.actor.setHolds(this.session.holdingLanes);const burst=this.session.bursts.find(n=>n.status!=='done'&&time>=n.time-.18&&time<=n.until);this.actor.setBurst(!!burst,playing?dt:0);if(playing){this.actor.update(dt,.65);this.fx.update(dt);}this.lastTime=time;}const p=this.api.project(),state=sceneAt(p,time),motion=time+p.leadIn;this.paintBackground(state,motion,playing&&!scrubbing);
+  const c=this.c;if(!this.ready){c.fillStyle='#dff5ff';c.fillRect(0,0,1280,640);return;}if(!scrubbing){if(time-this.lastTime>1||time<this.lastTime-.001)this.reset(time);this.session.update(time);this.actor.setHolds(this.session.holdingLanes);const burst=this.session.bursts.find(n=>n.status!=='done'&&time>=n.time-.18&&time<=n.until);this.actor.setBurst(!!burst,playing?dt:0);if(playing){this.actor.update(dt,.65);this.fx.update(dt);}this.lastTime=time;}const p=this.api.project();
+  if(this.stageRevision!==this.api.revision()){
+   this.sortedScenes=[...p.scenes].sort((a,b)=>a.time-b.time);this.stageRevision=this.api.revision();
+  }
+  const state=sceneAt(p,time,this.sortedScenes),motion=time+p.leadIn;this.paintBackground(state,motion,playing&&!scrubbing);
  const {settings,reduced}=this,t=time,burstY=(ys[0]+ys[1])/2;
  if(settings.dim){c.fillStyle='rgba(0,0,0,'+settings.dim/100+')';c.fillRect(0,0,1280,640);}
  drawCaptions(c,p.captions,time,1280,640,this.reduced.matches);

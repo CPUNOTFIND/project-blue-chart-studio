@@ -65,7 +65,7 @@ try{
  await pointer('mousePressed',moved.x,moved.y,{button:'right',buttons:2,clickCount:1});
  await pointer('mouseReleased',moved.x,moved.y,{button:'right',buttons:0});
  assert.equal(await ev('BlueStudio.runtime().effects.length'),2);await click('#undo');
- assert.equal(await ev("fetch('/studio-update',{headers:{'X-Studio-Check':'1'}}).then(r=>r.json()).then(x=>x.current)"),'0.8.1');
+ assert.equal(await ev("fetch('/studio-update',{headers:{'X-Studio-Check':'1'}}).then(r=>r.json()).then(x=>x.current)"),'0.8.2');
  await click('#updatesButton');assert.ok(await ev('document.querySelector("#updatesDialog").open'));
  await ev('document.querySelector("#updatesDialog").close()');
  await ev('BlueStudio.seek(9)');
@@ -116,6 +116,16 @@ try{
   await m.deleteProject(legacy.id,legacy.version);
   return (await m.listProjects()).every(p=>p.id!==legacy.id);
  })()`);assert.ok(persistence);
+ await ev(`(async()=>{
+   const {backgroundSave}=await import('./background-save.js'),{newProject}=await import('./model.js');
+   const {loadProject,deleteProject}=await import('./storage.js');
+   const p=newProject();p.scenes[0].image='data:image/png;base64,YWJj';
+   let v=await backgroundSave(p,new Map(),0);
+   p.metadata.title='second';v=await backgroundSave(p,new Map(),v);
+   const restored=await loadProject(p.id);
+   if(restored.project.scenes[0].image!==p.scenes[0].image||restored.project.metadata.title!=='second')throw Error('image reuse failed');
+   await deleteProject(p.id,v);
+ })()`);
  report.library='autosave, switch, search, duplicate and restore passed';
  report.errors=errors;assert.deepEqual(errors,[]);await fs.writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
 }finally{if(call)await Promise.race([call('Browser.close').catch(()=>{}),wait(800)]);socket?.close();server.kill();}

@@ -5,6 +5,17 @@ const names={shade:'黑晕',white:'白闪',black:'黑闪'};
 const rows=['背景 B','文字 T','黑晕 G','闪光 W/K'];
 const hue=['#6453b4','#14798a','#414f76','#b24777'];
 const $=id=>document.getElementById(id);
+export function stageItems(p){
+ const entries=[];
+ const add=(v,row,duration)=>entries.push({v,row,duration:duration||0});
+ for(const s of p.scenes)add(s,0,s.transition);
+ for(const m of p.captions??[])add(m,1,m.duration);
+ for(const e of p.effects??[])add(e,e.kind==='shade'?2:3,e.duration);
+ entries.sort((a,b)=>a.v.time-b.v.time);
+ let until=0;
+ for(const item of entries)item.until=until=Math.max(until,item.v.time+item.duration);
+ return entries;
+}
 export function paintEvents(t,c,p,w){
  const list=t.eventBoxes=[];
  function chip(item,row,label,length){
@@ -18,9 +29,18 @@ export function paintEvents(t,c,p,w){
   c.fillText(compact?(row===0&&!item.image?'景':label[0]):label,x+3,y+14,Math.min(60,width-5));
   list.push({item,row,x,w:width});
  }
- for(const s of t.sortedScenes)chip(s,0,s.image?'图':SCENES[s.scene],s.transition);
- for(const m of p.captions??[])chip(m,1,m.text.split('\n')[0],m.duration);
- for(const e of p.effects??[])chip(e,e.kind==='shade'?2:3,names[e.kind]+e.amount+'%',e.duration);
+ const start=t.time(72)-16/t.scale,end=t.time(w);
+ function paint(item){
+  if(item.row===0)chip(item.v,0,item.v.image?'图':SCENES[item.v.scene],item.duration);
+  else if(item.row===1)chip(item.v,1,item.v.text.split('\n')[0],item.duration);
+  else chip(item.v,item.row,names[item.v.kind]+item.v.amount+'%',item.duration);
+ }
+ const entries=t.stageItems;
+ let lo=0,hi=entries.length;
+ while(lo<hi){const mid=(lo+hi)>>>1;if(entries[mid].until<start)lo=mid+1;else hi=mid;}
+ for(let i=lo;i<entries.length&&entries[i].v.time<=end;i++){
+  const item=entries[i];if(item.v.time+item.duration>=start||item.v===t.drag?.item)paint(item);
+ }
 }
 export function eventLabels(c){rows.forEach((r,i)=>c.fillText(r,6,227+21*i));}
 export function eventDown(t,e,pos){
@@ -33,14 +53,19 @@ export function eventDown(t,e,pos){
  return true;
 }
 export function mountEvents({project,now,seek,pause,before,changed,message,captionEditor}){
- let selected;
+ let selected,listed;
  const current=()=>project().effects?.find(e=>e.id===selected);
  function render(){
   const items=project().effects??[];
   selected=current()?.id??items[0]?.id;
   const e=current();
   $('effectFields').hidden=!e;
-  $('effectList').replaceChildren(...items.map(i=>new Option(i.time.toFixed(3)+'s · '+names[i.kind]+' '+i.amount+'%',i.id)));
+  // Edits always replace the effects array. Keep the thousands of options
+  // attached while notes are edited or the cursor moves.
+  if(listed!==items){
+   listed=items;
+   $('effectList').replaceChildren(...items.map(i=>new Option(i.time.toFixed(3)+'s · '+names[i.kind]+' '+i.amount+'%',i.id)));
+  }
   $('effectList').disabled=!e;
   if(!e)return;
   $('effectList').value=e.id;
