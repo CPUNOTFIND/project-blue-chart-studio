@@ -1,0 +1,1 @@
+{"name":"project-blue-chart-studio","version":"0.8.1","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test tests/*.test.mjs","build":"node build.mjs"}}

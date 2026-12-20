@@ -1,0 +1,50 @@
+[
+  {
+    "file": "characters/arona/idle-face-v2.webp",
+    "x": 163.0,
+    "y": 7.0,
+    "w": 507.0,
+    "h": 999.0,
+    "anchor": 253.5
+  },
+  {
+    "file": "characters/arona/idle-face-v2.webp",
+    "x": 835.0,
+    "y": 7.0,
+    "w": 507.0,
+    "h": 999.0,
+    "anchor": 253.5
+  },
+  {
+    "file": "characters/arona/idle-actions-face-v1.webp",
+    "x": 177.0,
+    "y": 0.0,
+    "w": 322.0,
+    "h": 615.0,
+    "anchor": 161.0
+  },
+  {
+    "file": "characters/arona/idle-actions-face-v1.webp",
+    "x": 764.0,
+    "y": 2.0,
+    "w": 323.0,
+    "h": 613.0,
+    "anchor": 161.5
+  },
+  {
+    "file": "characters/arona/idle-actions-face-v1.webp",
+    "x": 163.0,
+    "y": 628.0,
+    "w": 331.0,
+    "h": 618.0,
+    "anchor": 165.5
+  },
+  {
+    "file": "characters/arona/idle-actions-face-v1.webp",
+    "x": 729.0,
+    "y": 627.0,
+    "w": 372.0,
+    "h": 619.0,
+    "anchor": 186.0
+  }
+]

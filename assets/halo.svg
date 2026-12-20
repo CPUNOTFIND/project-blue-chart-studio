@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -68 136 136" fill="none">
+  <title>白子双环准星光环</title>
+  <desc>两个同心圆环与四个径向刻度；透视倾角由预览独立控制。</desc>
+  <g stroke="#39eaf1" stroke-linejoin="round">
+    <circle r="48" stroke-width="8"/>
+    <circle r="29" stroke-width="7"/>
+    <path d="M0-49v-12M49 0h12M0 49v12M-49 0h-12" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g stroke="#c6ffff" stroke-width="2" opacity=".94">
+    <circle r="48"/><circle r="29"/>
+    <path d="M0-50v-10M50 0h10M0 50v10M-50 0h-10" stroke-linecap="round"/>
+  </g>
+</svg>

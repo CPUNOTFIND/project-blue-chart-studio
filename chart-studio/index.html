@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><script>try{if(localStorage.getItem('studio-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script><meta name="viewport" content="width=device-width,initial-scale=1"><script>
+if(location.port&&['127.0.0.1','localhost'].includes(location.hostname)){
+ let connection;
+ function connect(){connection??=new EventSource('/studio-window');}
+ addEventListener('pagehide',()=>{connection?.close();connection=null;});
+ addEventListener('pageshow',connect);
+ connect();
+}
+</script><title>蔚蓝计划 · 写谱器</title><link rel="stylesheet" href="studio.css"><link rel="icon" href="data:,"></head><body>
+<header class="topbar"><div class="brand"><span class="halo-mark">◎</span><div>蔚蓝计划 <b>写谱器</b><small>BLUE CHART STUDIO</small></div></div><div class="file-actions"><button id="updatesButton" title="检查更新">更新 · v0.8.1</button><button id="themeToggle" title="切换暗色模式">浅色</button><button id="projects" aria-haspopup="dialog">项目管理</button><button id="newProject">新建</button><button id="openProject">打开工程</button><button id="saveProject" class="primary">保存工程</button><button id="exportChart">导出谱面包</button></div><span id="saveState" role="status">本地创作 · 不影响游戏存档</span></header>
+<main class="workspace"><aside class="left-panel panel"><nav class="tabs" aria-label="工程设置"><button data-tab="song" class="active">乐曲</button><button data-tab="timing">节拍</button><button data-tab="sound">音效</button><button data-tab="scene">事件</button><button data-tab="text">文字</button><button data-tab="playtest">试玩</button></nav>
+<section id="tab-song" class="tab-content"><div class="section-title"><h2>乐曲信息</h2><span>PROJECT</span></div><div class="cover-row"><button id="changeCover" class="cover" aria-label="上传并裁切歌曲封面"><img id="coverImage" alt="歌曲封面" hidden><span id="coverPlaceholder">＋<small>设置封面</small></span></button><div class="cover-spec">1:1 · 500×500<small>WebP · ≤100 KB<br>上传后框选裁切</small><span id="coverSize">尚未设置</span></div></div>
+<label>歌曲名称<input id="meta-title" data-meta="title" maxlength="100"></label><label>作曲 / 艺术家<input id="meta-artist" data-meta="artist" maxlength="100"></label><label>谱师署名<input id="meta-charter" data-meta="charter" placeholder="你的名字" maxlength="100"></label><div class="two-col"><label>难度<select id="meta-difficulty" data-meta="difficulty"><option>EASY</option><option>NORMAL</option><option>HARD</option><option>EXTRA</option><option>Rhythm</option></select></label><label>等级<input id="meta-level" data-meta="level" type="number" min="1" max="20"></label></div><div class="two-col"><label>谱面版本<input id="meta-version" data-meta="version" maxlength="32"></label><label>谱面长度 / 秒<input id="projectDuration" type="number" min="1" max="14400" step=".1"></label></div><button id="textTab" class="small">将编辑说明编排为舞台文字 ↗</button><label>编辑说明<textarea id="meta-description" data-meta="description" rows="3" placeholder="写下编排思路或修改记录"></textarea></label><label>音频来源 / 授权说明<input id="meta-source" data-meta="source" maxlength="500"></label><button id="example" class="wide dashed">打开 Unwelcome School 示例</button></section>
+<section id="tab-timing" class="tab-content" hidden><div class="section-title"><h2>节拍与起点</h2><span>TIMING</span></div><label>首拍偏移 / 秒<input id="beatOffset" type="number" min="-60" max="600" step=".001"></label><p class="hint">第 1 小节第 1 拍在音频中的位置。修改拍格不会移动已经放置的音符。</p><label>每小节拍数<select id="beatsPerBar"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label><div id="tempoList" class="event-list"></div><button id="addTempo" class="wide">在当前拍添加 BPM 变化</button><button id="tapTempo" class="wide dashed">点击测速 BPM</button><hr><label>开场准备 / 秒<input id="leadIn" type="number" min="3" max="15" step=".1"></label><label>开始写谱的音频位置 / 秒<input id="chartStart" type="number" min="0" step=".001"></label><button id="setChartStart" class="wide">将当前光标设为谱面起始</button><div class="callout">准备段在音频 0 秒之前。<b>不会平移音频和音符。</b><span id="startSummary"></span></div></section>
+<section id="tab-text" class="tab-content" hidden>
+<b>舞台文字</b>
+<p>在预览画面拖动定位。编辑说明仅在编排后上屏，按行生成，每句 3 秒。</p>
+<div class="two-col"><button id="addCaption">＋ 此处添加</button><button id="fromDescription">从说明追加</button></div>
+<label>定位到文字<select id="captionList"></select></label>
+<div id="captionFields">
+<label>内容 · 最多三行<textarea rows="3" data-caption="text" maxlength="120"></textarea></label>
+<div class="two-col">
+<label>出现 / 秒<input type="number" data-caption="time" min="0" max="14400" step=".001"></label>
+<label>持续 / 秒<input type="number" data-caption="duration" min=".1" max="300" step=".01"></label>
+<label>视觉风格<select data-caption="style"><option value="star">星芒</option><option value="ribbon">缎带</option><option value="impact">漫画爆字</option></select></label>
+<label>入场<select data-caption="motion"><option value="rise">轻升</option><option value="pop">弹入</option><option value="fade">淡入</option><option value="none">静止</option></select></label>
+<label>字色<input data-caption="color" type="color"></label><label>轮廓<input data-caption="outline" type="color"></label>
+<label>字号<input data-caption="size" type="number" min="16" max="100"></label><label>旋转 / °<input data-caption="angle" type="number" min="-30" max="30"></label>
+<label>横向 / %<input data-caption="x" type="number" min="0" max="100" step=".1"></label><label>纵向 / %<input data-caption="y" type="number" min="0" max="100" step=".1"></label>
+<button id="locateCaption">定位预览</button><button id="delCaption">删除本句</button></div></div>
+</section>
+<section id="tab-playtest" class="tab-content" hidden>
+<div class="section-title"><h2>试玩设置</h2><span>PLAY TEST</span></div>
+<label>音符流速<input data-tune="speed" type="number" min="1" max="15" step=".01" value="5"></label>
+<div class="two-col"><label>判定偏移 / ms<input data-tune="inputOffset" type="number" min="-200" max="200" value="0"></label><label>画面偏移 / ms<input data-tune="visualOffset" type="number" min="-200" max="200" value="0"></label></div>
+<label>打击特效<select data-tune="effects"><option value="normal">标准</option><option value="soft">柔和</option><option value="off">关闭</option></select></label>
+<label>背景暗化 / %<input data-tune="dim" type="number" min="0" max="60" value="8"></label>
+<label class="check"><input type="checkbox" data-tune="skills">启用当前角色固有技能</label>
+<p class="hint">仅影响当前试玩，不写入谱面或正式游戏存档。判定偏移仅用于手动试打。角色动作固定 0.65 倍速。</p>
+</section><section id="tab-sound" class="tab-content" hidden>
+<div class="section-title"><h2>打击音效</h2><span>HIT FX</span></div>
+<label>全曲默认音色<select id="kit"></select></label>
+<label>打击音量 <output id="hitLevel"></output><input type="range" id="hitGain" min="0" max="100"></label>
+<button id="testKit" class="wide primary">▶ 试听默认音色</button>
+<p class="hint" id="kitOverrides" role="status"></p>
+<button id="applyKit" class="wide" title="清除逐键音色，让可调音符跟随全曲默认音色。可用 Ctrl+Z 撤销">让全部音符跟随全曲</button>
+<div class="event-row"><div id="kitCount"></div><label>选中音符音色<select id="noteKit"></select></label><button class="wide" id="testNote">▶ 试听选中音符</button></div>
+<p class="hint">在时间轴选中一个或多个音符，再指定音色。飞锤、补给、闪避和长按尾保留专属音效。打击音量独立于音乐，试听不受打击提示开关影响。</p></section>
+<section id="tab-scene" class="tab-content" hidden><div class="section-title"><h2>舞台事件</h2><span>EVENTS</span></div>
+<div class="fx-add"><button data-add-effect="white">白闪 W</button><button data-add-effect="black">黑闪 K</button><button data-add-effect="shade">黑晕 G</button><button id="eventText">文字 T</button></div>
+<p class="hint">B 切换背景。事件色块可拖动、右键删除。独立黑晕持续到下一条黑晕，设为 0 即可取消。</p>
+<label>定位事件<select id="effectList"></select></label>
+<div id="effectFields" hidden>
+<div class="two-col">
+<label>类型<select data-effect="kind"><option value="shade">黑晕</option><option value="white">白闪</option><option value="black">黑闪</option></select></label>
+<label>强度 %<input data-effect="amount" type="number" min="0" max="100"></label>
+<label>开始 / 秒<input data-effect="time" type="number" min="0" max="14400" step="any"></label>
+<label>渐变 / 秒<input data-effect="duration" id="effectDuration" type="number" min="0" max="30" step="any"></label>
+<button id="previewEffect">试听事件</button><button id="removeEffect" class="danger">删除事件</button></div></div>
+<div class="section-title"><h2>切换背景</h2><span>B</span></div><label>初始场景<select id="initialScene"></select></label><p class="hint">从倒计时开始显示。每张背景图须小于 200 KB，支持 JPG、PNG 和 WebP。图片居中铺满，覆盖当前场景，可随工程和谱面导出。</p><div id="initialFx"></div><button id="addScene" class="wide primary">＋ 光标处切换背景 · B</button><div id="sceneList" class="event-list"></div></section></aside>
+<section class="center-column"><div class="preview-panel panel"><div class="panel-caption"><b>舞台预览</b><span id="previewStatus">素材准备中…</span><div><button id="expandPreview" class="small" title="放大舞台预览，Escape还原">放大</button><select id="previewMode" aria-label="预览模式"><option value="auto">自动演奏</option><option value="manual">手动试打 Q / Z</option></select><select id="previewCharacter" aria-label="预览角色"><option value="shiroko">白子</option><option value="hoshino">星野</option><option value="arona">彩奈</option></select></div></div><div class="stage-wrap"><canvas id="stage" width="1280" height="640" aria-label="谱面实际舞台预览"></canvas><div id="emptyStage" class="empty-stage"><b>从一段音乐开始。</b><span>导入音频 → 对齐首拍 → 放置音符</span><button id="initialAudio" class="primary">＋ 添加歌曲音频</button></div><span class="preview-tag">编辑预览 · 不记录成绩</span></div></div>
+<div class="transport panel"><div class="transport-buttons"><button id="rewind" title="返回开场准备段">|◀</button><button id="play" class="play primary" title="空格 播放或暂停">▶ 播放</button><button id="stop" title="暂停并返回音频0秒">■</button></div><div class="time-readout"><strong id="timeReadout">00:00.000</strong><small id="beatReadout">1:1 · 0.000 拍</small></div><label class="compact">试听速度<select id="playRate"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1.0×</option><option value="1.25">1.25×</option></select></label><label class="check"><input id="metronome" type="checkbox">节拍器</label><label class="check"><input id="hitSound" type="checkbox" checked>打击提示</label><label class="volume">总音量<input id="masterVolume" type="range" min="0" max="1" step=".01" value=".8"></label><button id="loopToggle" title="循环当前A/B区间">循环 关</button></div>
+<div class="timeline-panel panel"><div class="timeline-toolbar"><div class="tool-group" id="tools"><button data-tool="select" class="active" title="V">选择</button><button data-tool="tap" title="1">单击</button><button data-tool="hold" title="2">长按</button><button data-tool="dual" title="3">双押</button><button data-tool="burst" title="4">连打</button><button data-tool="gear" title="5">齿轮</button><button data-tool="hammer" title="6">飞锤</button><button data-tool="heal" title="7">补给</button></div><div class="timeline-options"><label>吸附<select id="snap"><option value="1">1 拍</option><option value="2">1/2 拍</option><option value="4" selected>1/4 拍</option><option value="8">1/8 拍</option><option value="12">1/12 拍</option><option value="16">1/16 拍</option><option value="0">自由</option></select></label><button id="undo" title="Ctrl+Z">↶</button><button id="redo" title="Ctrl+Y">↷</button><button id="zoomOut" aria-label="缩小时间轴">－</button><span id="zoomLabel">100 px/s</span><button id="zoomIn" aria-label="放大时间轴">＋</button><label class="check"><input id="follow" type="checkbox" checked>跟随</label></div></div><div class="timeline-surface"><canvas id="timeline" tabindex="0" aria-label="交互谱面时间轴；点击标尺定位，选择工具框选；数字1至7切换音符工具"></canvas><i id="playhead" aria-hidden="true"></i></div><div class="timeline-footer"><span id="toolHint">左键选择 · 右键删除 · 拖动尾端修改时长 · 中键平移会暂停跟随</span><span id="selectionCount">0 个已选</span></div><div class="scrub"><span id="rangeStart">-3.0s</span><input id="seek" type="range" min="-3" max="120" value="0" step=".001" aria-label="全曲进度拖动"><span id="rangeEnd">02:00</span></div><div class="loop-row"><button id="setLoopA">设 A</button><input id="loopA" type="number" value="0" step=".001" aria-label="循环起点秒"><span>至</span><input id="loopB" type="number" value="8" step=".001" aria-label="循环终点秒"><button id="setLoopB">设 B</button><span>B 背景 · T 文字 · G 黑晕 · W 白闪 · K 黑闪</span></div></div></section>
+<aside class="right-panel panel"><section><div class="section-title"><h2>选中对象</h2><span>INSPECTOR</span></div><div id="inspector"><p class="hint">点击时间轴中的音符，编辑精确时间、轨道和长按尾端。</p></div><div class="two-col"><button id="mirrorSelected">上下翻转</button><button id="deleteSelected" class="danger">删除所选</button></div></section><section class="tracks-section"><div class="section-title"><h2>音轨混音</h2><button id="addAudio" class="small">＋ 音轨</button></div><p class="hint">共用同一时钟。偏移正值为延后进入。</p><div id="audioTracks"></div></section><section><div class="section-title"><h2>谱面检查</h2><button id="checkChart" class="small">检查</button></div><div id="validation" class="validation"><p class="hint">导出前会检查时长、重叠和特殊目标间距。</p></div></section><details><summary>操作帮助与文件格式</summary><p>标尺或波形点击 / 拖动定位。滚轮缩放时间轴，中键拖动平移。长按与连打可从头拖到尾。选择工具下 Shift 多选，空白拖动框选。</p><p>Ctrl+C / V 复制粘贴到光标，Ctrl+A 全选。左右方向键按拍移动光标，选中音符后方向键移动音符；Alt+方向键不吸附微调。</p><p>.bluechart 保存全部音轨与编辑信息。谱面包 ZIP 包含 chart.json、混合后的音频与封面。导出轨道按所见保留，不再自动上下镜像。</p><a href="README.md" target="_blank">阅读完整说明</a></details></aside></main>
+<footer class="statusbar"><span id="message" role="status" aria-live="polite">就绪。所有编辑均在本机处理。</span><span id="projectStats">0 个音符 · 0 计分单位</span></footer>
+<input id="audioInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac" multiple hidden><input id="projectInput" type="file" accept=".bluechart,.zip" hidden><input id="coverInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<dialog id="cropDialog"><div class="dialog-head"><div><h2>框选歌曲封面</h2><p>拖动图片或裁切框 · 滚轮缩放 · 固定正方形</p></div><button id="cancelCrop">取消</button></div><canvas id="cropCanvas" width="560" height="440" aria-label="可拖动的封面裁切窗口"></canvas><label class="crop-zoom">缩放<input id="cropZoom" type="range" min="1" max="6" step=".01" value="1"></label><div class="dialog-bottom"><span id="cropInfo">输出 500×500 · ≤100 KB WebP</span><button id="applyCrop" class="primary">应用封面</button></div></dialog>
+<dialog id="projectDialog" aria-labelledby="libraryTitle">
+<div class="dialog-head"><div><h2 id="libraryTitle">本机项目</h2><p>自动保存最近的编辑。恢复历史版本会创建副本。</p></div><button id="closeProjects">关闭</button></div>
+<input id="findProject" type="search" aria-label="搜索本机项目" placeholder="搜索曲名或作者">
+<p id="projectAlert" role="alert"></p><div id="projectList"></div>
+<p class="hint">通过乐曲页修改项目名称。清理浏览器数据会移除本机项目，请定期保存 .bluechart 文件。</p></dialog>
+
+<script type="module" src="app.js"></script><dialog id="updatesDialog"><form method="dialog"><div class="section-title"><h2>写谱器更新</h2><button>关闭</button></div>
+<p id="updateInfo" role="status">当前版本 v0.8.1</p>
+<label class="check"><input type="checkbox" id="autoUpdates" checked>启动时检查并自动下载新版</label>
+<p class="hint">校验通过后，关闭所有写谱器窗口，等待 5 秒再启动。工程与自动保存保留在原处。</p>
+<button type="button" class="primary" id="checkUpdates">检查并更新</button> <a href="https://github.com/CPUNOTFIND/project-blue-chart-studio/releases" target="_blank" rel="noopener noreferrer">查看发布页 ↗</a></form></dialog>
+<script type="module" src="updates.js"></script></body></html>

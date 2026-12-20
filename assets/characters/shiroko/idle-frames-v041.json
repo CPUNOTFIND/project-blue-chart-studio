@@ -1,0 +1,50 @@
+[
+  {
+    "file": "characters/shiroko/idle-cute-v041.webp",
+    "x": 126,
+    "y": 8,
+    "w": 270,
+    "h": 493,
+    "anchor": 135.0
+  },
+  {
+    "file": "characters/shiroko/idle-cute-v041.webp",
+    "x": 639,
+    "y": 8,
+    "w": 270,
+    "h": 493,
+    "anchor": 135.0
+  },
+  {
+    "file": "characters/shiroko/idle-cute-v041.webp",
+    "x": 123,
+    "y": 520,
+    "w": 266,
+    "h": 490,
+    "anchor": 133.0
+  },
+  {
+    "file": "characters/shiroko/idle-cute-v041.webp",
+    "x": 619,
+    "y": 522,
+    "w": 287,
+    "h": 488,
+    "anchor": 143.5
+  },
+  {
+    "file": "characters/shiroko/idle-cute-v041.webp",
+    "x": 126,
+    "y": 1034,
+    "w": 264,
+    "h": 489,
+    "anchor": 132.0
+  },
+  {
+    "file": "characters/shiroko/idle-cute-v041.webp",
+    "x": 610,
+    "y": 1034,
+    "w": 311,
+    "h": 489,
+    "anchor": 155.5
+  }
+]

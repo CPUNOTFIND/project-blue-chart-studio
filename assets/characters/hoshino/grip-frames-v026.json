@@ -1,0 +1,96 @@
+{
+  "columns": 2,
+  "rows": 2,
+  "logicalCell": 256,
+  "sourceWidth": 1254,
+  "sourceHeight": 1254,
+  "sha256": "cb129cb74855c1d48a911f78cf8cac929b86d3a7bdf028ecdf77e98c791248ac",
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 627,
+      "h": 627,
+      "hand": {
+        "x": 191.567,
+        "y": 38.701
+      },
+      "feetY": 247.43,
+      "halo": {
+        "x": 132,
+        "y": 5
+      },
+      "visibleBounds": {
+        "left": 87,
+        "top": 11,
+        "right": 500,
+        "bottom": 606
+      }
+    },
+    {
+      "x": 627,
+      "y": 0,
+      "w": 627,
+      "h": 627,
+      "hand": {
+        "x": 191.64,
+        "y": 38.781
+      },
+      "feetY": 247.43,
+      "halo": {
+        "x": 132,
+        "y": 5
+      },
+      "visibleBounds": {
+        "left": 59,
+        "top": 11,
+        "right": 501,
+        "bottom": 606
+      }
+    },
+    {
+      "x": 0,
+      "y": 627,
+      "w": 627,
+      "h": 627,
+      "hand": {
+        "x": 191.38,
+        "y": 38.603
+      },
+      "feetY": 247.83,
+      "halo": {
+        "x": 132,
+        "y": 5
+      },
+      "visibleBounds": {
+        "left": 69,
+        "top": 11,
+        "right": 500,
+        "bottom": 606
+      }
+    },
+    {
+      "x": 627,
+      "y": 627,
+      "w": 627,
+      "h": 627,
+      "hand": {
+        "x": 191.572,
+        "y": 38.713
+      },
+      "feetY": 248.24,
+      "halo": {
+        "x": 132,
+        "y": 5
+      },
+      "visibleBounds": {
+        "left": 84,
+        "top": 11,
+        "right": 501,
+        "bottom": 606
+      }
+    }
+  ],
+  "file": "characters/hoshino/grip-v026.webp",
+  "transparentPixels": 934632
+}
